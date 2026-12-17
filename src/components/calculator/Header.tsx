@@ -28,8 +28,14 @@ export function Header({ billing, onBillingChange, onReset, resetDisabled }: Hea
           <div
             role="radiogroup"
             aria-label="Billing period"
-            className="flex rounded-lg border border-zinc-800 bg-[#18181b] p-1"
+            className="relative grid grid-cols-2 rounded-lg border border-zinc-800 bg-[#18181b] p-1"
           >
+            <span
+              aria-hidden
+              className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-md bg-zinc-700 shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                billing === "annual" ? "translate-x-full" : "translate-x-0"
+              }`}
+            />
             {(["monthly", "annual"] as const).map((b) => {
               const active = billing === b;
               return (
@@ -39,14 +45,14 @@ export function Header({ billing, onBillingChange, onReset, resetDisabled }: Hea
                   role="radio"
                   aria-checked={active}
                   onClick={() => onBillingChange(b)}
-                  className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 ${
-                    active ? "bg-zinc-700 text-zinc-50 shadow-sm" : "text-zinc-400 hover:text-zinc-100"
+                  className={`relative z-10 flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 ${
+                    active ? "text-zinc-50" : "text-zinc-400 hover:text-zinc-100"
                   }`}
                 >
                   {b === "monthly" ? "Monthly" : "Annual"}
                   {b === "annual" && (
                     <span
-                      className={`rounded px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+                      className={`rounded px-1.5 py-0.5 text-[11px] font-semibold tabular-nums transition-colors duration-200 ${
                         active ? "bg-emerald-400/15 text-emerald-300" : "bg-zinc-800 text-zinc-400"
                       }`}
                     >

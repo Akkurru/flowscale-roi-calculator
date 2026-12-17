@@ -99,7 +99,7 @@ export function Calculator() {
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-        <div className="mb-8 max-w-2xl">
+        <div className="fs-enter mb-8 max-w-2xl">
           <h1 className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
             What is manual work costing your team?
           </h1>
@@ -113,7 +113,7 @@ export function Calculator() {
           {/* Inputs */}
           <section
             aria-label="Inputs"
-            className="space-y-8 rounded-2xl border border-zinc-800 bg-[#18181b] p-5 sm:p-6 lg:sticky lg:top-24"
+            className="fs-enter space-y-8 rounded-2xl border border-zinc-800 bg-[#18181b] p-5 [--fs-delay:80ms] sm:p-6 lg:sticky lg:top-24"
           >
             <SliderInput
               label="Team size"
@@ -149,10 +149,18 @@ export function Calculator() {
 
           {/* Results */}
           <div className="min-w-0 space-y-6">
-            <KpiCards result={result} />
-            <ComparisonChart result={result} />
-            <Breakdown state={state} result={result} />
-            <ActionBar onExport={handleExport} onCopyLink={handleCopy} />
+            <div className="fs-enter [--fs-delay:140ms]">
+              <KpiCards result={result} />
+            </div>
+            <div className="fs-enter [--fs-delay:220ms]">
+              <ComparisonChart result={result} plan={state.plan} billing={state.billing} />
+            </div>
+            <div className="fs-enter [--fs-delay:300ms]">
+              <Breakdown state={state} result={result} />
+            </div>
+            <div className="fs-enter [--fs-delay:360ms]">
+              <ActionBar onExport={handleExport} onCopyLink={handleCopy} />
+            </div>
           </div>
         </div>
       </main>

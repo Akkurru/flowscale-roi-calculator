@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { formatCompactUsd, formatUsd, type RoiResult } from "@/lib/roi";
 
 // Validated (dark, on #18181b) categorical pair + a neutral context gray.
@@ -21,6 +21,7 @@ interface Column {
   title: string;
   caption: string;
   segments: Segment[];
+  geo: number[];
   topLabel: string;
 }
 
@@ -43,7 +44,45 @@ function topRoundedRect(x: number, y: number, w: number, h: number, r: number) {
   return `M${x},${y + h}V${y + rr}Q${x},${y} ${x + rr},${y}H${x + w - rr}Q${x + w},${y} ${x + w},${y + rr}V${y + h}Z`;
 }
 
-export function ComparisonChart({ result }: { result: RoiResult }) {
+const TWEEN_MS = 520;
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+
+/**
+ * Animates values from their previous on-screen state to `target`, but only when
+ * `triggerKey` changes (first load, plan, billing). Plain target changes (slider
+ * drags) pass straight through, so dragging stays instant and lag-free.
+ */
+function useKeyedTween(target: number[], triggerKey: string): number[] {
+  const [tween, setTween] = useState(() => ({ key: triggerKey, from: target.map(() => 0), p: 0 }));
+
+  const eased = easeOutCubic(tween.p);
+  const shown = target.map((t, i) => {
+    const from = tween.from[i] ?? 0;
+    return tween.p >= 1 ? t : from + (t - from) * eased;
+  });
+
+  if (tween.key !== triggerKey) {
+    // Restart from whatever is currently on screen (adjust-state-during-render pattern).
+    setTween({ key: triggerKey, from: shown, p: 0 });
+  }
+
+  useEffect(() => {
+    let raf = 0;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const start = performance.now();
+    const step = (now: number) => {
+      const p = reduce ? 1 : Math.min(1, (now - start) / TWEEN_MS);
+      setTween((s) => (s.key === triggerKey ? { ...s, p } : s));
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [triggerKey]);
+
+  return shown;
+}
+
+export function ComparisonChart({ result, plan, billing }: { result: RoiResult; plan: string; billing: string }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(560);
   const [active, setActive] = useState<Column["id"] | null>(null);
@@ -62,12 +101,15 @@ export function ComparisonChart({ result }: { result: RoiResult }) {
   }, []);
 
   const saved = Math.max(0, result.netGain);
+  // Geometry uses tweened values; labels/tooltips keep the true values.
+  const [gGross, gSoftware, gSaved] = useKeyedTween([result.grossSavings, result.softwareCost, saved], `${plan}:${billing}`);
   const columns: Column[] = [
     {
       id: "before",
       title: "Before FlowScale",
       caption: "Manual work cost",
       segments: [{ key: "manual", label: "Manual work cost", value: result.grossSavings }],
+      geo: [gGross],
       topLabel: formatCompactUsd(result.grossSavings),
     },
     {
@@ -78,6 +120,7 @@ export function ComparisonChart({ result }: { result: RoiResult }) {
         { key: "software", label: "Software cost", value: result.softwareCost },
         { key: "saved", label: "Net value saved", value: saved },
       ],
+      geo: [gSoftware, gSaved],
       topLabel: formatCompactUsd(result.softwareCost + saved),
     },
   ];
@@ -153,9 +196,11 @@ export function ComparisonChart({ result }: { result: RoiResult }) {
             const cx = centers[i];
             const x = cx - barW / 2;
             const dim = active !== null && active !== col.id;
-            const visible = col.segments.filter((s) => s.value > 0);
+            const visible = col.segments
+              .map((s, k) => ({ ...s, value: col.geo[k] }))
+              .filter((s, k) => col.segments[k].value > 0 || s.value > 0.01);
             let acc = 0;
-            const total = col.segments.reduce((s, seg) => s + seg.value, 0);
+            const total = col.geo.reduce((s, v) => s + v, 0);
 
             return (
               <g key={col.id} style={{ opacity: dim ? 0.45 : 1, transition: "opacity 150ms" }}>

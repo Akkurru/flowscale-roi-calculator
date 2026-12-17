@@ -25,7 +25,7 @@ function Kpi({
   }[tone];
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-[#18181b] p-5">
+    <div className="rounded-2xl border border-zinc-800 bg-[#18181b] p-5 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-zinc-700 hover:shadow-lg hover:shadow-black/30">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium text-zinc-400">{label}</p>
         <span className={`grid size-8 place-items-center rounded-lg ${toneClass}`}>{icon}</span>
