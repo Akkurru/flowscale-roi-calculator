@@ -1,30 +1,32 @@
 "use client";
 
 import { RotateCcw, Workflow } from "lucide-react";
+import { CopyLinkButton } from "./CopyLinkButton";
 import { ANNUAL_DISCOUNT, type Billing } from "@/lib/roi";
 
 interface HeaderProps {
   billing: Billing;
   onBillingChange: (b: Billing) => void;
   onReset: () => void;
+  onCopyLink: () => Promise<boolean>;
   resetDisabled: boolean;
 }
 
-export function Header({ billing, onBillingChange, onReset, resetDisabled }: HeaderProps) {
+export function Header({ billing, onBillingChange, onReset, onCopyLink, resetDisabled }: HeaderProps) {
   return (
     <header className="sticky top-0 z-20 border-b border-zinc-800/80 bg-[#09090b]/85 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <span className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-emerald-400 to-indigo-500 text-zinc-950">
             <Workflow className="size-4.5" strokeWidth={2.5} aria-hidden />
           </span>
           <div className="leading-tight">
-            <p className="text-base font-semibold tracking-tight text-zinc-50">FlowScale</p>
+            <p className="hidden text-base font-semibold tracking-tight text-zinc-50 min-[460px]:block">FlowScale</p>
             <p className="hidden text-xs text-zinc-400 sm:block">Cost &amp; ROI Calculator</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <div
             role="radiogroup"
             aria-label="Billing period"
@@ -45,7 +47,7 @@ export function Header({ billing, onBillingChange, onReset, resetDisabled }: Hea
                   role="radio"
                   aria-checked={active}
                   onClick={() => onBillingChange(b)}
-                  className={`relative z-10 flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 ${
+                  className={`relative z-10 flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors duration-200 sm:px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 ${
                     active ? "text-zinc-50" : "text-zinc-400 hover:text-zinc-100"
                   }`}
                 >
@@ -63,6 +65,8 @@ export function Header({ billing, onBillingChange, onReset, resetDisabled }: Hea
               );
             })}
           </div>
+
+          <CopyLinkButton onCopy={onCopyLink} />
 
           <button
             type="button"

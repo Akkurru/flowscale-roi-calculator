@@ -30,11 +30,11 @@ function Kpi({
         <p className="text-sm font-medium text-zinc-400">{label}</p>
         <span className={`grid size-8 place-items-center rounded-lg ${toneClass}`}>{icon}</span>
       </div>
-      <p className="mt-3 flex items-baseline gap-1.5 tabular-nums">
-        <span className="truncate text-3xl font-semibold tracking-tight text-zinc-50">{value}</span>
+      <p className="mt-3 flex min-h-9 items-baseline gap-1.5 tabular-nums">
+        <span className="truncate text-2xl font-semibold sm:text-3xl tracking-tight text-zinc-50">{value}</span>
         {unit && <span className="text-sm font-medium text-zinc-400">{unit}</span>}
       </p>
-      <p className="mt-1.5 text-xs tabular-nums text-zinc-500">{note}</p>
+      <p className="mt-1.5 min-h-8 text-xs tabular-nums text-zinc-500 sm:min-h-12 lg:min-h-8">{note}</p>
     </div>
   );
 }

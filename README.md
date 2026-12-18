@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FlowScale — Cost & ROI Calculator
 
-## Getting Started
+An interactive calculator that estimates how much time value FlowScale workflow automation returns each month, the net ROI after software cost, and how quickly it pays for itself.
 
-First, run the development server:
+- **Live Demo:** [https://your-project.vercel.app](https://your-project.vercel.app) _(placeholder — replace after deploying to Vercel)_
+- **GitHub:** [Akkurru/flowscale-roi-calculator](https://github.com/Akkurru/flowscale-roi-calculator)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Key features
+
+- Sliders for team size, average hourly cost and hours saved per employee per week
+- Plan tiers (Starter / Growth / Enterprise) and a Monthly / Annual billing toggle (20% annual discount)
+- KPI cards: estimated monthly savings, net monthly ROI, payback period
+- Animated before/after cost comparison chart with tooltips and an accessible table fallback
+- Shareable state: inputs are synced to the URL; **Copy Link** copies it with "Copied!" feedback
+- Export a plain-text summary (`.txt`)
+- Responsive dark UI, reduced-motion friendly
+
+## Tech stack
+
+Next.js (App Router) · React · TypeScript · Tailwind CSS v4 · lucide-react
+
+## Formula & assumptions
+
+All math lives in `src/lib/roi.ts`.
+
+```
+hours saved / month = team size × hours saved per week × (52 / 12)
+gross savings       = hours saved / month × hourly cost
+software cost       = team size × seat price   (annual = list price × 0.8)
+net gain            = gross savings − software cost
+net ROI %           = net gain / software cost × 100
+payback (days)      = billing-period payment / (gross savings / (365 / 12))
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- 52 work weeks per year; annual billing is shown as a monthly equivalent.
+- Payback is the time for savings to cover one billing-period payment (one month, or 12 months upfront on annual). If savings don't exceed cost, there is no payback.
+- Seat prices: Starter $19, Growth $39, Enterprise $69 per seat per month (monthly billing).
+- These are estimates, not guarantees.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Run locally
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run lint
+npx tsc --noEmit
+npm run build && npm start
+```
 
-## Learn More
+Optionally set `NEXT_PUBLIC_SITE_URL` (e.g. your Vercel URL) so Open Graph image URLs resolve to your domain.
 
-To learn more about Next.js, take a look at the following resources:
+## URL parameters
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`?team=35&rate=45&hours=5&plan=growth&billing=monthly` — invalid values are clamped to the slider limits.

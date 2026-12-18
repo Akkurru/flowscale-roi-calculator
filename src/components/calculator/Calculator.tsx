@@ -95,6 +95,7 @@ export function Calculator() {
         billing={state.billing}
         onBillingChange={(b) => update("billing", b)}
         onReset={() => setState(DEFAULT_STATE)}
+        onCopyLink={handleCopy}
         resetDisabled={atDefaults}
       />
 

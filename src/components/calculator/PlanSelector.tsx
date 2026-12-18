@@ -50,7 +50,7 @@ export function PlanSelector({ value, billing, onChange }: PlanSelectorProps) {
                 <span className="block text-sm font-semibold text-zinc-100">{plan.name}</span>
                 <span className="block truncate text-xs text-zinc-400">{plan.tagline}</span>
               </span>
-              <span className="min-w-[5.75rem] text-right tabular-nums">
+              <span className="min-w-[7rem] shrink-0 text-right tabular-nums">
                 <span key={price} className="fs-pop block text-base font-semibold text-zinc-50">
                   {formatUsd(price, !Number.isInteger(price))}
                 </span>

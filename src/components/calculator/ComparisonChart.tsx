@@ -20,6 +20,8 @@ interface Column {
   id: "before" | "with";
   title: string;
   caption: string;
+  shortTitle: string;
+  shortCaption: string;
   segments: Segment[];
   geo: number[];
   topLabel: string;
@@ -27,6 +29,7 @@ interface Column {
 
 const HEIGHT = 280;
 const PAD = { top: 28, right: 12, bottom: 48, left: 52 };
+const NARROW = 420; // below this chart width use compact labels/padding
 const GAP = 2; // surface gap between stacked fills
 const RADIUS = 4;
 
@@ -107,7 +110,9 @@ export function ComparisonChart({ result, plan, billing }: { result: RoiResult; 
     {
       id: "before",
       title: "Before FlowScale",
+      shortTitle: "Before",
       caption: "Manual work cost",
+      shortCaption: "Manual cost",
       segments: [{ key: "manual", label: "Manual work cost", value: result.grossSavings }],
       geo: [gGross],
       topLabel: formatCompactUsd(result.grossSavings),
@@ -115,7 +120,9 @@ export function ComparisonChart({ result, plan, billing }: { result: RoiResult; 
     {
       id: "with",
       title: "With FlowScale",
+      shortTitle: "With FlowScale",
       caption: "Software + value saved",
+      shortCaption: "Software + saved",
       segments: [
         { key: "software", label: "Software cost", value: result.softwareCost },
         { key: "saved", label: "Net value saved", value: saved },
@@ -125,7 +132,9 @@ export function ComparisonChart({ result, plan, billing }: { result: RoiResult; 
     },
   ];
 
-  const plotW = Math.max(120, width - PAD.left - PAD.right);
+  const narrow = width < NARROW;
+  const padLeft = narrow ? 44 : PAD.left;
+  const plotW = Math.max(120, width - padLeft - PAD.right);
   const plotH = HEIGHT - PAD.top - PAD.bottom;
   const maxTotal = Math.max(...columns.map((c) => c.segments.reduce((s, seg) => s + seg.value, 0)), 1);
   const yMax = niceCeil(maxTotal * 1.05);
@@ -133,7 +142,7 @@ export function ComparisonChart({ result, plan, billing }: { result: RoiResult; 
   const y = (v: number) => PAD.top + plotH - (Math.max(0, v) / yMax) * plotH;
 
   const barW = Math.min(112, plotW * 0.3);
-  const centers = [PAD.left + plotW * 0.28, PAD.left + plotW * 0.72];
+  const centers = [padLeft + plotW * 0.26, padLeft + plotW * 0.74];
 
   return (
     <section aria-labelledby="chart-title" className="rounded-2xl border border-zinc-800 bg-[#18181b] p-5 sm:p-6">
@@ -172,8 +181,8 @@ export function ComparisonChart({ result, plan, billing }: { result: RoiResult; 
           {ticks.map((t) => (
             <g key={t}>
               <line
-                x1={PAD.left}
-                x2={PAD.left + plotW}
+                x1={padLeft}
+                x2={padLeft + plotW}
                 y1={y(t)}
                 y2={y(t)}
                 stroke={t === 0 ? "#52525b" : "#27272a"}
@@ -181,7 +190,7 @@ export function ComparisonChart({ result, plan, billing }: { result: RoiResult; 
                 strokeDasharray={t === 0 ? undefined : "2 4"}
               />
               <text
-                x={PAD.left - 10}
+                x={padLeft - 8}
                 y={y(t)}
                 dy="0.32em"
                 textAnchor="end"
@@ -246,10 +255,10 @@ export function ComparisonChart({ result, plan, billing }: { result: RoiResult; 
 
                 {/* Category labels */}
                 <text x={cx} y={PAD.top + plotH + 20} textAnchor="middle" className="fill-zinc-200 text-[12px] font-medium">
-                  {col.title}
+                  {narrow ? col.shortTitle : col.title}
                 </text>
                 <text x={cx} y={PAD.top + plotH + 36} textAnchor="middle" className="fill-zinc-500 text-[11px]">
-                  {col.caption}
+                  {narrow ? col.shortCaption : col.caption}
                 </text>
               </g>
             );
