@@ -14,7 +14,7 @@ interface HeaderProps {
 
 export function Header({ billing, onBillingChange, onReset, onCopyLink, resetDisabled }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-20 border-b border-zinc-800/80 bg-[#09090b]/85 backdrop-blur">
+    <header className="print-hidden sticky top-0 z-20 border-b border-zinc-800/80 bg-[#09090b]/85 backdrop-blur">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-emerald-400 to-indigo-500 text-zinc-950">

@@ -28,8 +28,8 @@ export const PLANS: readonly Plan[] = [
 ];
 
 export const ANNUAL_DISCOUNT = 0.2;
-const WEEKS_PER_MONTH = 52 / 12;
-const DAYS_PER_MONTH = 365 / 12;
+export const WEEKS_PER_MONTH = 52 / 12;
+export const DAYS_PER_MONTH = 365 / 12;
 
 export interface SliderSpec {
   min: number;

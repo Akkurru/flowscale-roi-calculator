@@ -17,6 +17,7 @@ import {
   type CalculatorState,
 } from "@/lib/roi";
 import { ActionBar } from "./ActionBar";
+import { Assumptions } from "./Assumptions";
 import { Breakdown } from "./Breakdown";
 import { ComparisonChart } from "./ComparisonChart";
 import { Header } from "./Header";
@@ -88,6 +89,11 @@ export function Calculator() {
   }, [state, result]);
 
   const handleCopy = useCallback(() => copyText(shareUrl(state)), [state]);
+  const handleCopySummary = useCallback(
+    () => copyText(buildSummaryText(state, result, shareUrl(state))),
+    [state, result],
+  );
+  const handlePrint = useCallback(() => window.print(), []);
 
   return (
     <>
@@ -159,8 +165,16 @@ export function Calculator() {
             <div className="fs-enter [--fs-delay:300ms]">
               <Breakdown state={state} result={result} />
             </div>
-            <div className="fs-enter [--fs-delay:360ms]">
-              <ActionBar onExport={handleExport} onCopyLink={handleCopy} />
+            <div className="fs-enter [--fs-delay:340ms]">
+              <Assumptions state={state} result={result} />
+            </div>
+            <div className="fs-enter [--fs-delay:380ms]">
+              <ActionBar
+                onExport={handleExport}
+                onCopyLink={handleCopy}
+                onCopySummary={handleCopySummary}
+                onPrint={handlePrint}
+              />
             </div>
           </div>
         </div>

@@ -138,3 +138,81 @@ body {
     animation: none !important;
   }
 }
+
+/* ---------- Assumptions card ---------- */
+.fs-assumptions-body[data-open="false"] {
+  display: none;
+}
+
+/* ---------- Print / PDF ---------- */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  /* Swap the dark zinc/accent palette for a light one (Tailwind utilities read these variables). */
+  :root {
+    color-scheme: light;
+    --background: #ffffff;
+    --foreground: #18181b;
+    --color-zinc-50: #18181b;
+    --color-zinc-100: #18181b;
+    --color-zinc-200: #27272a;
+    --color-zinc-300: #3f3f46;
+    --color-zinc-400: #52525b;
+    --color-zinc-500: #52525b;
+    --color-zinc-600: #71717a;
+    --color-zinc-700: #d4d4d8;
+    --color-zinc-800: #d4d4d8;
+    --color-zinc-900: #f4f4f5;
+    --color-emerald-400: #047857;
+    --color-rose-300: #be123c;
+    --color-indigo-300: #4338ca;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #18181b !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Interactive-only chrome */
+  .print-hidden {
+    display: none !important;
+  }
+
+  /* Hard-coded dark card surfaces */
+  [class*="bg-[#18181b]"] {
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  /* Static, fully visible content */
+  .fs-enter,
+  .fs-pop {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .fs-assumptions-body[data-open="false"] {
+    display: block;
+  }
+
+  [class*="lg:sticky"] {
+    position: static !important;
+  }
+
+  section {
+    break-inside: avoid;
+  }
+
+  main {
+    padding-block: 0 !important;
+  }
+}
