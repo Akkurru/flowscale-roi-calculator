@@ -1,6 +1,6 @@
 import { Percent, Timer, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
-import { formatPayback, formatPercent, formatUsd, type RoiResult } from "@/lib/roi";
+import { formatPayback, formatPercent, formatUsd, type Billing, type RoiResult } from "@/lib/roi";
 
 function Kpi({
   label,
@@ -39,7 +39,7 @@ function Kpi({
   );
 }
 
-export function KpiCards({ result }: { result: RoiResult }) {
+export function KpiCards({ result, billing }: { result: RoiResult; billing: Billing }) {
   const pb = formatPayback(result.payback);
   const positive = result.netGain > 0;
 
@@ -67,7 +67,7 @@ export function KpiCards({ result }: { result: RoiResult }) {
         note={
           result.payback.kind === "none"
             ? "Savings don't cover the software cost"
-            : `to recoup ${formatUsd(result.billingCommitment)} billing payment`
+            : `to recoup ${formatUsd(result.billingCommitment)} ${billing === "annual" ? "annual" : "monthly"} billing payment`
         }
         tone={result.payback.kind === "none" ? "negative" : "neutral"}
       />

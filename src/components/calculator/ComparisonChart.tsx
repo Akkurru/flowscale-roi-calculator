@@ -32,6 +32,7 @@ const PAD = { top: 28, right: 12, bottom: 48, left: 52 };
 const NARROW = 420; // below this chart width use compact labels/padding
 const GAP = 2; // surface gap between stacked fills
 const RADIUS = 4;
+const MIN_SEG_H = 6; // min px height so a tiny segment never vanishes
 
 function niceCeil(v: number): number {
   if (!(v > 0) || !Number.isFinite(v)) return 1;
@@ -209,18 +210,24 @@ export function ComparisonChart({ result, plan, billing }: { result: RoiResult; 
               .map((s, k) => ({ ...s, value: col.geo[k] }))
               .filter((s, k) => col.segments[k].value > 0 || s.value > 0.01);
             let acc = 0;
+            let lift = 0; // extra px added by min-height so stacked segments stay contiguous
             const total = col.geo.reduce((s, v) => s + v, 0);
 
             return (
               <g key={col.id} style={{ opacity: dim ? 0.45 : 1, transition: "opacity 150ms" }}>
                 {visible.map((seg, j) => {
                   const isTop = j === visible.length - 1;
-                  const y0 = y(acc);
+                  const y0 = y(acc) - lift;
                   acc += seg.value;
-                  const y1 = y(acc);
+                  const y1 = y(acc) - lift;
                   // Leave a 2px surface gap above any segment that has another stacked on it.
-                  const h = Math.max(0, y0 - y1 - (isTop ? 0 : GAP));
-                  const top = isTop ? y1 : y1 + GAP;
+                  const natural = Math.max(0, y0 - y1 - (isTop ? 0 : GAP));
+                  // Tiny non-top segments (software cost) keep a minimum visible height.
+                  const tiny = !isTop && seg.value > 0 && natural < MIN_SEG_H;
+                  const h = tiny ? MIN_SEG_H : natural;
+                  const extra = h - natural;
+                  const top = (isTop ? y1 : y1 + GAP) - extra;
+                  lift += extra;
                   const showInner = h >= 22 && seg.key === "saved";
                   return (
                     <g key={seg.key}>
@@ -228,6 +235,16 @@ export function ComparisonChart({ result, plan, billing }: { result: RoiResult; 
                         d={isTop ? topRoundedRect(x, top, barW, h, RADIUS) : `M${x},${top}h${barW}v${h}h${-barW}Z`}
                         fill={COLORS[seg.key]}
                       />
+                      {tiny && (
+                        <text
+                          x={x + barW + 8}
+                          y={top + h / 2}
+                          dy="0.32em"
+                          className="fill-indigo-300 text-[11px] font-medium tabular-nums"
+                        >
+                          Software {formatCompactUsd(result.softwareCost)}
+                        </text>
+                      )}
                       {showInner && (
                         <text
                           x={cx}
@@ -246,7 +263,7 @@ export function ComparisonChart({ result, plan, billing }: { result: RoiResult; 
                 {/* Value label above the bar */}
                 <text
                   x={cx}
-                  y={y(total) - 8}
+                  y={y(total) - lift - 8}
                   textAnchor="middle"
                   className="fill-zinc-100 text-[12px] font-semibold tabular-nums"
                 >

@@ -105,9 +105,9 @@ export function Calculator() {
         resetDisabled={atDefaults}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-12 pt-10 sm:px-6 lg:px-8 lg:pb-14 lg:pt-12">
         <div className="fs-enter mb-8 max-w-2xl">
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
+          <h1 className="scroll-mt-24 text-2xl font-semibold leading-tight tracking-tight text-zinc-50 sm:text-3xl">
             What is manual work costing your team?
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-zinc-400 sm:text-base">
@@ -157,7 +157,7 @@ export function Calculator() {
           {/* Results */}
           <div className="min-w-0 space-y-6">
             <div className="fs-enter [--fs-delay:140ms]">
-              <KpiCards result={result} />
+              <KpiCards result={result} billing={state.billing} />
             </div>
             <div className="fs-enter [--fs-delay:220ms]">
               <ComparisonChart result={result} plan={state.plan} billing={state.billing} />
@@ -182,6 +182,12 @@ export function Calculator() {
 
       <footer className="mx-auto w-full max-w-7xl px-4 pb-8 text-xs text-zinc-600 sm:px-6 lg:px-8">
         Estimates only. Assumes 52 work weeks per year; annual billing shown as a monthly equivalent.
+        {state.teamSize * state.hoursSaved * 4 > 2000 && (
+          <span className="mt-1 block text-zinc-500">
+            Large inputs: assumes every saved hour is fully reclaimed, which is optimistic at this scale. Treat the
+            result as an upper bound.
+          </span>
+        )}
       </footer>
     </>
   );

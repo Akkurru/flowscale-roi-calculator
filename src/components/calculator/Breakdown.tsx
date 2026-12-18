@@ -1,4 +1,4 @@
-import { formatHours, formatInt, formatUsd, type CalculatorState, type RoiResult } from "@/lib/roi";
+import { WEEKS_PER_MONTH, formatHours, formatInt, formatUsd, type CalculatorState, type RoiResult } from "@/lib/roi";
 
 export function Breakdown({ state, result }: { state: CalculatorState; result: RoiResult }) {
   const positive = result.netGain >= 0;
@@ -17,7 +17,7 @@ export function Breakdown({ state, result }: { state: CalculatorState; result: R
             </span>
             <span className="mt-0.5 block pl-4.5 text-xs text-zinc-500">
               {formatInt(result.hoursSavedPerMonth)} hrs × {formatUsd(state.hourlyCost)}/hr
-              {" "}({state.teamSize} people × {formatHours(state.hoursSaved)} hrs/wk)
+              {" "}({state.teamSize} people × {formatHours(state.hoursSaved)} hrs/wk × {WEEKS_PER_MONTH.toFixed(2)} wks/mo)
             </span>
           </dt>
           <dd className="font-medium text-zinc-50">{formatUsd(result.grossSavings)}</dd>
